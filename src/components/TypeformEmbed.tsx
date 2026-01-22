@@ -7,7 +7,7 @@ declare global {
   interface Window {
     tf?: {
       createWidget?: (formId: string, options: { containerEl: HTMLElement }) => void;
-    };
+    } | (() => void);
   }
 }
 
@@ -24,7 +24,7 @@ export default function TypeformEmbed() {
 
     const loadTypeform = () => {
       // Check if Typeform script is already loaded
-      if (window.tf && window.tf.createWidget) {
+      if (window.tf && typeof window.tf === 'object' && window.tf.createWidget) {
         // Use createWidget API if available
         window.tf.createWidget('01KEQQ5MQZQ9K4VKVGP7XV2SJ4', {
           containerEl: container,
@@ -46,8 +46,8 @@ export default function TypeformEmbed() {
         // Try to trigger re-scan after a delay
         setTimeout(() => {
           if (window.tf && typeof window.tf === 'function') {
-            window.tf();
-          } else if (window.tf && window.tf.createWidget) {
+            (window.tf as () => void)();
+          } else if (window.tf && typeof window.tf === 'object' && window.tf.createWidget) {
             container.innerHTML = '';
             window.tf.createWidget('01KEQQ5MQZQ9K4VKVGP7XV2SJ4', {
               containerEl: container,
